@@ -1,0 +1,26 @@
+name: Preview isolado MedCalc PA
+on:
+  push:
+    branches: [feature/medcalc-pa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar apenas os arquivos do MedCalc
+        run: |
+          mkdir -p .medcalc-preview/public/medcalc
+          cp -r medcalc/. .medcalc-preview/public/medcalc/
+          printf '%s\n' '{"hosting":{"public":"public","ignore":["**/.*","**/node_modules/**"]}}' > .medcalc-preview/firebase.json
+      - name: Publicar somente em canal temporário
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CRIART_3D }}
+          projectId: criart-3d
+          channelId: medcalc-preview
+          expires: 7d
+          entryPoint: .medcalc-preview
